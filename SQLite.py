@@ -1,21 +1,36 @@
-import sqlite3
+import json
+from pathlib import Path
 
-conexao = sqlite3.connect("evolu-o/pedidos.sqlite")
-cursor = conexao.cursor()
+nome = input("Digite seu nome: ")
+idade = int(input("Digite quantos anos voce tem: "))
+cidade = input("Digite em qual cidade voce vive: ")
 
-# 1. Anexa o arquivo de clientes
-cursor.execute("ATTACH DATABASE 'evolu-o/clientes.sqlite' AS banco_clientes;")
+novo_cliente = {
+    "nome": nome,
+    "idade": idade,
+    "cidade": cidade
+}
 
-# 2. Compara o cliente_id (de clientes) com o id (de pedidos)
-cursor.execute("""
-SELECT * 
-FROM banco_clientes.clientes 
-JOIN pedidos ON banco_clientes.clientes.cliente_id = pedidos.id
-""")
+#"c:/Users/estef/OneDrive/Área de Trabalho/evolução/evolu-o/SQLite.py"
+#com o parent.parent o arrquivo que esta assim ""c:/Users/estef/OneDrive/Área de Trabalho/evolução/evolu-o/SQLite.py"" passa a ser>>>
+# C:\Users\estef\OneDrive\Área de Trabalho\evolução e depois com o / "clientes.json" >>>
+#C:\Users\estef\OneDrive\Área de Trabalho\evolução\evolu-o\clientes.json
 
-relacao = cursor.fetchall()
 
-for linha in relacao:
-    print(linha)
+arquivo_clientes = Path(__file__).parent.parent / "clientes.json"
 
-conexao.close()
+
+if arquivo_clientes.exists():
+    with open(arquivo_clientes, "r", encoding="utf-8") as arquivo:
+        try:
+            cliente = json.load(arquivo)
+        except json.JSONDecodeError:
+            cliente = []
+else:
+    cliente = []
+
+cliente.append(novo_cliente)
+with open(arquivo_clientes, "w",  encoding="utf-8") as arquivo:
+    json.dump(cliente, arquivo, ensure_ascii=False, indent=4)
+
+print("Cliente cadastrado com sucesso!")

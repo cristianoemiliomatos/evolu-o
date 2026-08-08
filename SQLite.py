@@ -1,18 +1,33 @@
-import json
+import sqlite3
 from pathlib import Path
 
-payload_texto = Path(__file__).parent.parent / "py" / "payload.txt"
-arquivo_json = Path(__file__).parent.parent/ "clientes.json"
+diretorio_projeto = Path(__file__).resolve().parent.parent
+banco = diretorio_projeto / "py" / "payload.txt"
+arquivo_db = diretorio_projeto / "banco.db"
 
-with open(payload_texto,"r", encoding="utf-8") as arquivo:
-    leitura = arquivo.read()
+conexao = sqlite3.connect(arquivo_db)
+cursor = conexao.cursor()
 
-pacote_json = json.loads(leitura)
+cursor.execute("""
+    CREATE TABLE IF NOT EXISTS banco (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        nome TEXT NOT NULL,
+        cpf TEXT NOT NULL
+    )
+""")
 
-with open(arquivo_json, "r", encoding="utf-8") as arquivo:
-    arquivos_json = json.load(arquivo)
+with open(banco,"r", encoding="utf-8") as arquivo:
+    valores = arquivo.read()
 
-arquivos_json.append(pacote_json)
+valores = valores.strip("[]\n")
+nome, cpf = valores.split(",")
+nome = nome.strip()
+cpf = cpf.strip()
 
-with open(arquivo_json, "w", encoding="utf-8") as arquivo:
-    json.dump(arquivos_json, arquivo, indent=4, ensure_ascii = False)
+cursor.execute("""
+    INSERT INTO banco (nome, cpf) VALUES (?, ?)
+
+""", (nome, cpf))
+
+conexao.commit()
+conexao.close()

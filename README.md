@@ -1,8 +1,10 @@
-Nesse repositorio estou estudando tudo necessario para o desenvolvimento em python:
-Classes
-POO
-Manipulação de arquivos em json
-Dataclasses
-Comprehension
-Boas praticas
-Type Hint
+# Estudos de Python
+
+Exemplos pequenos para praticar classes, POO, dataclasses, JSON,
+comprehensions, iteradores, geradores, lambda, type hints e SQLite.
+
+Para executar o exemplo de banco:
+
+```bash
+python evolu-o/SQLite.py
+```

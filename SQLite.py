@@ -1,33 +1,21 @@
 import sqlite3
 from pathlib import Path
 
-diretorio_projeto = Path(__file__).resolve().parent.parent
-banco = diretorio_projeto / "py" / "payload.txt"
-arquivo_db = diretorio_projeto / "banco.db"
+banco = Path(__file__).parent.parent / "banco.db"
 
-conexao = sqlite3.connect(arquivo_db)
+conexao = sqlite3.connect(banco)
 cursor = conexao.cursor()
 
 cursor.execute("""
-    CREATE TABLE IF NOT EXISTS banco (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        nome TEXT NOT NULL,
-        cpf TEXT NOT NULL
-    )
+SELECT cliente.id,cliente.nome, SUM(vendas.valor) AS total_gasto
+FROM vendas INNER JOIN cliente ON vendas.cliente_id = cliente.id
+GROUP BY cliente.nome, cliente.id
+ORDER BY total_gasto ASC
+
 """)
-
-with open(banco,"r", encoding="utf-8") as arquivo:
-    valores = arquivo.read()
-
-valores = valores.strip("[]\n")
-nome, cpf = valores.split(",")
-nome = nome.strip()
-cpf = cpf.strip()
-
-cursor.execute("""
-    INSERT INTO banco (nome, cpf) VALUES (?, ?)
-
-""", (nome, cpf))
+resultado = cursor.fetchall()
+for cliente_id, nome, total_gasto in resultado:
+    print(f" {cliente_id} - {nome} - {total_gasto}")
 
 conexao.commit()
 conexao.close()
